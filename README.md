@@ -1,53 +1,44 @@
-# Budget-Constrained Ranking for Vulnerability Verification: Cost Replay and External Diagnostics
+# BCSD replication package
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-success.svg)](https://github.com/yhblovelife/bcsd-cost-replay/releases/tag/v1.0.0)
+[![Release: v1.0.1](https://img.shields.io/badge/Release-v1.0.1-success.svg)](https://github.com/yhblovelife/bcsd-cost-replay/releases/tag/v1.0.1)
 
-Official replication package for **"Budget-Constrained Ranking for Vulnerability Verification: Cost Replay and External Diagnostics"** (*Zhao Yang*, Chengdu Institute of Computer Application, Chinese Academy of Sciences & University of Chinese Academy of Sciences).
+Official `v1.0.1` replication package for *Budget-Constrained Ranking for Vulnerability Verification: Cost Replay and External Diagnostics* (*Zhao Yang*, Chengdu Institute of Computer Application, Chinese Academy of Sciences & University of Chinese Academy of Sciences).
 
-## 1. Obtaining the Complete Replication Archive
+The complete `201`-file offline bundle (`bcsd-cost-replay-v1.0.1.zip`) is distributed in **[GitHub Release `v1.0.1`](https://github.com/yhblovelife/bcsd-cost-replay/releases/tag/v1.0.1)**. Extract the distribution before running the checks below. The numerical inputs are the archived Juliet results and predictions, the official SV-COMP 2026 result metadata, and the derived sensitivity analyses. For the exact file digests in `v1.0.1`, use [`SHA256SUMS.txt`](SHA256SUMS.txt).
 
-Because the full offline verification archive (`200` integrity-checked files, ~66 MB uncompressed, including `10,044` Juliet 1.3 verification records, `540`-setting cost-sensitivity outputs, and paired `SV-COMP 2026` BenchExec replay archives for `4,394` software-systems tasks and `2,003` source-disjoint termination tasks) contains multi-megabyte data tables and raw BenchExec `.part` slices, the complete directory bundle is distributed in **GitHub Release [`v1.0.0`](https://github.com/yhblovelife/bcsd-cost-replay/releases/tag/v1.0.0)**:
+On Windows, extract under a parent path of at most 60 characters, such as `D:\bcsd`, to accommodate the nested SV-COMP files.
 
-1. Download **`bcsd-cost-replay-v1.0.0.zip`** from [Releases (`v1.0.0`)](https://github.com/yhblovelife/bcsd-cost-replay/releases/tag/v1.0.0).
-2. Extract the archive to a local directory and follow the two-minute verification procedure below.
+## Reproduce the results
 
-## 2. Quick-Start Verification (Offline Numerical & Table Audit)
-
-All Python dependencies are pinned in [`requirements-replay.txt`](requirements-replay.txt) (validated on Python 3.12.10, `numpy==2.5.3`, `scipy==1.17.1`, `scikit-learn==1.8.0`). Running `run_review_checks.py` executes pure numerical analyses and table checks without compiling or executing any vulnerable C target binaries:
+The checks were validated on Windows x64 with Python 3.12.10, NumPy 2.5.3, SciPy 1.18.1, scikit-learn 1.8.0 and Matplotlib 3.11.2. Run the following commands from the extracted replication directory.
 
 ```powershell
-# 1. Verify SHA-256 integrity across all 200 archived files (stdlib only)
-python -B run_review_checks.py --manifest-only
-
-# 2. Create an isolated virtual environment and install pinned dependencies
-python -m venv .venv
+py -3.12 -B run_review_checks.py --manifest-only
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-replay.txt
-
-# 3. Re-run controlled Juliet replays, retrain out-of-group SV-COMP HistGB surrogates,
-#    and verify manuscript Tables 5, 10, and A3 end-to-end
 .\.venv\Scripts\python.exe -B run_review_checks.py --full
 ```
 
-*(On Linux/macOS, substitute `python3.12 -m venv .venv` and `.venv/bin/python -B run_review_checks.py --full`.)*
+The last command repeats 48 Juliet matched-input and lowest-cost checks, the full 10,044-variant timing decomposition and repeated holdouts, both SV-COMP model and replay runs, and the table checks for Tables 5, 10 and 14. It verifies the file manifest before and after the run. It reads archived outcome records and numerical features. The monitored computations do not execute benchmark targets.
 
-## 3. Package Structure (`bcsd-cost-replay-v1.0.0.zip`)
+The corresponding POSIX interpreter path after `python3.12 -m venv .venv` is `.venv/bin/python`. This version's bitwise replay verification used Windows with the pinned dependencies.
 
-| Path | Description |
+## Evidence and files
+
+| Material | Location |
 | --- | --- |
-| `run_review_checks.py` | Top-level integrity and end-to-end replication verifier (`--manifest-only` / `--full`) |
-| `SHA256SUMS.txt` | SHA-256 checksums for every file in the replication bundle |
-| `requirements-replay.txt` | Pinned Python package versions (`scikit-learn==1.8.0`, `numpy==2.5.3`, `scipy==1.17.1`) |
-| `inputs/` | Flattened Juliet 1.3 (`10,044` variants) compile/run timing archive, out-of-sample predictions, and provenance checksums (`juliet-provenance.json`) |
-| `current/MANUSCRIPT_EN.pdf` / `.md` | English preprint PDF and Markdown table source verified by `verify_manuscript_results.py` |
-| `current/BCSD-controlled-replay.csv` | Controlled `2x2` (`v1`/`v2` probability x `v1`/`v2` cost) replay metrics across E3 and E6 |
-| `current/run_full_pool_check.py` | Compile-vs-run phase timing decomposition and full `10,044`-variant (`10`-CWE) sensitivity check |
-| `current/run_supplemental.py` & `supplemental/` | Throughput-precision midpoint decomposition and `540`-setting (`3,240`-row) paired synthetic cost sensitivity simulations |
-| `current/run_robustness.py` & `robustness/` | `308` filename-family disjoint holdouts, `100` random tie-break permutations, and `bad`-only vs mixed-pool replays |
-| `current/external_e7a/svcomp2026/` | Official SV-COMP 2026 BenchExec replay (`4,394` `C.SoftwareSystems` tasks) and `independent/` (`2,003` source-disjoint `C.termination` tasks) |
-| `current/external_e7a/HELIUM_ARCHIVE_AUDIT.md` | Field-level audit of public Helium (`1,955` candidate keys, `11,122` logs), PrimeVul (`221` pairs), and `klib` static-candidate coverage |
-| `current/figures/` & `build_*.py` / `make_*.py` | Editable pure-vector figures (`SVG`, `PDF`, `PNG`, and `fig1_overview.drawio`) and regeneration scripts |
+| Revised English manuscript | [PDF](current/MANUSCRIPT_EN.pdf) and [Markdown](current/MANUSCRIPT_EN.md) |
+| Revised Chinese companion | [PDF](current/MANUSCRIPT_figures_replaced.pdf) and [Markdown](current/MANUSCRIPT_figures_replaced.md) |
+| Editable figures and numerical tables | [Figures](current/FIGURES.md) and [Tables](current/TABLES.md) |
+| Juliet outcome, cost and forecast provenance | [Input manifest](inputs/juliet-provenance.json) |
+| Full-pool timing and repeated holdouts | [Script](current/run_full_pool_check.py) and [output](current/supplemental/full_pool_cwe_check.json) |
+| Original software-systems task replay | [Protocol and results](current/external_e7a/svcomp2026/RESULTS.md) |
+| Source-disjoint termination replay | [Results and source audit](current/external_e7a/svcomp2026/independent/RESULTS.md) |
+| Real-project record coverage | [Helium audit](current/external_e7a/HELIUM_ARCHIVE_AUDIT.md) and [data requirements](current/external_e7a/REPLAY_READINESS.md) |
 
-## 4. Citation & License
+Saved forecasts and outcome records support the Juliet replay. The original generator for the E6 cost vector and the PrimeVul test-pair manifest and scores are unavailable. PrimeVul and the reported leave-one-CWE results are archive-level summaries. The Helium review provides candidate and log coverage. Complete real-project alert replay remains a separate validation step.
 
-Released under the [MIT License](LICENSE). See [`CITATION.cff`](CITATION.cff) for BibTeX / CFF citation metadata.
+## Citation and licenses
+
+Use [CITATION.cff](CITATION.cff) to cite the companion. Author-written code is distributed under the [MIT License](LICENSE). Third-party data retain their source terms. The SV-COMP result artifacts are from the [official v2 archive](https://zenodo.org/records/19736446), which identifies its license as CC BY 4.0. Juliet records in this bundle contain measured and derived data with provenance in the input manifest. The Helium audit links to the [source artifact](https://zenodo.org/records/5034975).

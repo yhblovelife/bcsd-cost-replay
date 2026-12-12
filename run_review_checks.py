@@ -40,6 +40,8 @@ def python(relative, *args):
     env.pop('PYTHONPATH', None)
     env['PYTHONNOUSERSITE'] = '1'
     env['MPLBACKEND'] = 'Agg'
+    env['OMP_NUM_THREADS'] = '1'
+    env['OPENBLAS_NUM_THREADS'] = '1'
     subprocess.run([sys.executable, '-B', str(script), *map(str, args)], cwd=CURRENT, env=env, check=True)
 
 
@@ -67,7 +69,7 @@ def replay_and_check(script, dirpath, filenames, volatile=()):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--full', action='store_true', help='also regenerate the original SV-COMP folds')
+    parser.add_argument('--full', action='store_true', help='also regenerate the original SV-COMP folds and full Juliet holds')
     parser.add_argument('--manifest-only', action='store_true', help='verify files without loading replay dependencies')
     options = parser.parse_args()
     check_manifest()
@@ -76,11 +78,14 @@ def main():
     print(f'Python {sys.version.split()[0]} on {sys.platform}', flush=True)
     python('run_alert_replay.py', 'verify-juliet', ROOT / 'inputs/juliet-replay-data.zip')
     if options.full:
+        replay_and_check('run_full_pool_check.py', CURRENT / 'supplemental',
+                         ('full_pool_cwe_check.json',))
         replay_and_check('external_e7a/svcomp2026/run_svcomp_replay.py', SVCOMP,
                          ('replay_results.jsonl', 'task_scores_and_observations.jsonl',
                           'run_manifest.json', 'tie_sensitivity.jsonl'), volatile=('run_manifest.json',))
     replay_and_check('external_e7a/svcomp2026/independent/run_independent_replay.py',
                      INDEPENDENT, ('source_audit.json', 'replay.jsonl', 'scores.jsonl'))
+    python('check_overview.py')
     python('verify_manuscript_results.py')
     check_manifest()
     print('Offline replay and manuscript table verification passed.', flush=True)
